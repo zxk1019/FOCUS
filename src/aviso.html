@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src file:">
+  <title>Foco - aviso</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="aviso.css">
+</head>
+<body>
+  <div class="tarjeta">
+    <h1>Estas en foco</h1>
+    <p class="que" id="texto"></p>
+    <p>Cierralo y vuelve a lo tuyo.</p>
+    <video id="video" loop hidden></video>
+    <textarea id="motivo" rows="2" placeholder="Si de verdad lo necesitas, escribe por que (minimo 10 letras)"></textarea>
+    <div class="fila">
+      <button id="prorroga" disabled>Necesito 5 min</button>
+      <button id="cerrar" class="principal">Vale, lo cierro</button>
+    </div>
+    <p class="nota" id="nota"></p>
+  </div>
+  <script src="aviso.js"></script>
+</body>
+</html>

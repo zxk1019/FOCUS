@@ -1,0 +1,14 @@
+{
+  "name": "foco",
+  "version": "0.1.0",
+  "description": "Detecta si abres un juego durante tu tiempo de foco y te avisa antes de cerrarlo",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

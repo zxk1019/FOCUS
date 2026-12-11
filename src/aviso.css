@@ -1,0 +1,42 @@
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 0;
+  background: rgba(2, 6, 23, .88);
+}
+
+.tarjeta {
+  width: min(760px, 90vw);
+  padding: 32px;
+  border-radius: 16px;
+  background: #1e293b;
+  text-align: center;
+}
+
+.que { margin: 8px 0 0; font-size: 24px; font-weight: 700; color: #22c55e; }
+
+video {
+  display: block;
+  width: 100%;
+  max-height: 50vh;
+  margin: 16px 0;
+  border-radius: 12px;
+  background: #000;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  padding: 8px;
+  resize: none;
+}
+
+.fila { justify-content: center; }
+.nota { margin-top: 12px; }
+.principal { background: #16a34a; border-color: #16a34a; color: #fff; }

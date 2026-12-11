@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Foco</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Foco</h1>
+    <p id="estado" class="estado">Cargando...</p>
+  </header>
+
+  <section>
+    <h2>Sesion de foco</h2>
+    <p class="nota">Mientras dura, si juegas o entras en una web de la lista te sale un aviso. No se puede parar antes de tiempo ni cambiar las reglas.</p>
+    <div class="fila">
+      <button data-min="25">25 min</button>
+      <button data-min="50">50 min</button>
+      <input id="minutos" type="number" min="1" max="480" value="90">
+      <button id="empezar">Empezar</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Horario fijo</h2>
+    <label class="fila"><input id="horarioActivo" type="checkbox"> Activar horario</label>
+    <div id="dias" class="fila dias"></div>
+    <div class="fila">
+      De <input id="desde" type="time"> a <input id="hasta" type="time">
+      <button id="guardarHorario">Guardar</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Juegos vigilados</h2>
+    <div class="fila">
+      <button id="buscar">Buscar juegos otra vez</button>
+      <button id="anadir">Anadir .exe</button>
+    </div>
+    <ul id="juegos"></ul>
+  </section>
+
+  <section>
+    <h2>Webs vigiladas</h2>
+    <p class="nota">Necesita la extension de Foco en el navegador (carpeta extension, mira el README).</p>
+    <form id="formWeb" class="fila">
+      <input id="web" placeholder="tiktok.com">
+      <button>Anadir web</button>
+    </form>
+    <ul id="webs"></ul>
+  </section>
+
+  <section>
+    <h2>Videos de motivacion</h2>
+    <p class="nota">En cada aviso sale uno al azar.</p>
+    <div class="fila">
+      <button id="anadirVideos">Anadir videos</button>
+    </div>
+    <ul id="videos"></ul>
+  </section>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

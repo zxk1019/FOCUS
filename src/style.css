@@ -1,0 +1,53 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  color-scheme: dark;
+}
+
+h1 { margin: 0; font-size: 28px; }
+h2 { margin: 0 0 8px; font-size: 16px; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+
+header { margin-bottom: 24px; }
+
+.estado {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #1e293b;
+}
+.estado.activo { background: #16a34a; color: #fff; font-weight: 600; }
+
+section {
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #1e293b;
+}
+
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.dias label { cursor: pointer; }
+.nota { margin: 0; font-size: 13px; color: #94a3b8; }
+
+button, input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #0f172a;
+  padding: 6px 12px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: #22c55e; }
+input[type="number"] { width: 80px; }
+input[type="checkbox"] { padding: 0; accent-color: #22c55e; }
+:disabled { opacity: .5; cursor: not-allowed; }
+
+ul { list-style: none; margin: 12px 0 0; padding: 0; max-height: 260px; overflow-y: auto; }
+li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #334155; }
+li small { color: #94a3b8; }
