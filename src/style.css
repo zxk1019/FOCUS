@@ -53,6 +53,25 @@ li { display: flex; justify-content: space-between; align-items: center; padding
 li small { color: #94a3b8; }
 
 .grande { margin: 0; font-size: 22px; font-weight: 600; }
-.sub { margin-top: 20px; }
 li span { overflow-wrap: anywhere; }
 li small { flex-shrink: 0; margin-left: 12px; }
+
+.ancho { flex: 1; }
+.hoy { display: flex; align-items: center; gap: 16px; }
+.hoy p { margin: 0 0 4px; }
+ul:empty { display: none; }
+summary { margin-top: 8px; cursor: pointer; font-size: 13px; color: #94a3b8; }
+
+.leyenda { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+.leyenda i { width: 10px; height: 10px; border-radius: 2px; }
+.leyenda .juego { margin-left: 10px; }
+i.foco { background: #16a34a; }
+i.juego { background: #8b5cf6; }
+
+#grafica { position: relative; display: flex; margin: 24px 0 8px; border-top: 1px solid #334155; }
+.tope { position: absolute; top: -18px; left: 0; font-size: 12px; color: #94a3b8; }
+.dia { flex: 1; text-align: center; border-radius: 4px; }
+.dia:hover, .dia:focus { background: #334155; outline: none; }
+.dia small { color: #94a3b8; }
+.barras { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 120px; border-bottom: 1px solid #475569; }
+.barras i { width: 14px; border-radius: 4px 4px 0 0; }

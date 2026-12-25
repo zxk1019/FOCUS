@@ -12,24 +12,59 @@
     <p id="estado" class="estado">Cargando...</p>
   </header>
 
+  <section id="fin" hidden>
+    <h2>Sesion terminada</h2>
+    <p id="finTexto" class="grande"></p>
+    <div class="fila">
+      <button data-resultado="si">Si</button>
+      <button data-resultado="a medias">A medias</button>
+      <button data-resultado="no">No</button>
+    </div>
+  </section>
+
   <section>
     <h2>Sesion de foco</h2>
     <p class="nota">Mientras dura, si juegas o entras en una web de la lista te sale un aviso. No se puede parar antes de tiempo ni cambiar las reglas.</p>
+    <div class="fila">
+      <input id="objetivo" class="ancho" maxlength="80" placeholder="Que vas a hacer? (opcional)">
+    </div>
     <div class="fila">
       <button data-min="25">25 min</button>
       <button data-min="50">50 min</button>
       <input id="minutos" type="number" min="1" max="480" value="90">
       <button id="empezar">Empezar</button>
     </div>
+    <div class="fila">
+      <button id="descansar">Descansar 5 min</button>
+      <span id="descansos" class="nota"></span>
+    </div>
   </section>
 
   <section>
     <h2>Hoy</h2>
-    <p id="hoy" class="grande"></p>
+    <div class="hoy">
+      <div id="planta"></div>
+      <div>
+        <p id="hoy" class="grande"></p>
+        <p id="racha"></p>
+        <p id="notaPlanta" class="nota"></p>
+      </div>
+    </div>
+    <ul id="objetivosHoy"></ul>
+    <ul id="juegosHoy"></ul>
     <ul id="avisosHoy"></ul>
     <ul id="motivosHoy"></ul>
-    <h2 class="sub">Dias anteriores</h2>
-    <ul id="dias7"></ul>
+  </section>
+
+  <section>
+    <h2>Semana</h2>
+    <p class="leyenda"><i class="foco"></i> Foco <i class="juego"></i> Juego</p>
+    <div id="grafica"></div>
+    <p id="detalle" class="nota"></p>
+    <details>
+      <summary>Ver los datos</summary>
+      <ul id="dias7"></ul>
+    </details>
   </section>
 
   <section>
@@ -48,6 +83,11 @@
       <button id="buscar">Buscar juegos otra vez</button>
       <button id="anadir">Anadir .exe</button>
     </div>
+    <div class="fila">
+      Limite al dia <input id="limite" type="number" min="0" max="1440"> min
+      <button id="guardarLimite">Guardar</button>
+    </div>
+    <p id="notaLimite" class="nota"></p>
     <ul id="juegos"></ul>
   </section>
 

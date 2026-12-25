@@ -1,6 +1,6 @@
 {
   "name": "foco",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "description": "Te avisa si juegas o entras en webs que distraen durante tu tiempo de foco",
   "author": "zxk1019",
   "main": "src/main.js",

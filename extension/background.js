@@ -1,18 +1,28 @@
 // Le dice a la app Foco que web tienes en la pestana activa (no bloquea nada)
 const API = 'http://127.0.0.1:47615/activa';
 
+// Id del video de YouTube que estas viendo (los Shorts no cuentan)
+function videoDe(url) {
+  return /(^|\.)youtube\.com$/.test(url.hostname) && url.pathname === '/watch' ? url.searchParams.get('v') : null;
+}
+
 async function informar() {
   let host = null;
+  let video = null;
   try {
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     const ventana = tab && (await chrome.windows.get(tab.windowId));
     // Solo cuenta si el navegador es la ventana que estas usando
-    if (ventana && ventana.focused && tab.url && tab.url.startsWith('http')) host = new URL(tab.url).hostname;
+    if (ventana && ventana.focused && tab.url && tab.url.startsWith('http')) {
+      const url = new URL(tab.url);
+      host = url.hostname;
+      video = videoDe(url);
+    }
   } catch {}
   fetch(API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ host }),
+    body: JSON.stringify({ host, video }),
   }).catch(() => {}); // la app no esta abierta
 }
 

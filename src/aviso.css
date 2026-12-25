@@ -40,4 +40,18 @@ textarea {
 .fila { justify-content: center; }
 .nota { margin-top: 12px; }
 .principal { background: #16a34a; border-color: #16a34a; color: #fff; }
-video[hidden] { display: none; }
+[hidden] { display: none !important; }
+#respira { margin: 16px 0; }
+#respira p { margin: 8px 0 0; color: #94a3b8; }
+.circulo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: respirar 5s ease-in-out infinite;
+}
+@keyframes respirar {
+  0%, 100% { transform: scale(.5); opacity: .5; }
+  50% { transform: scale(1); opacity: 1; }
+}

@@ -9,13 +9,19 @@
 </head>
 <body>
   <div class="tarjeta">
-    <h1>Estas en foco</h1>
+    <h1 id="titulo">Estas en foco</h1>
     <p class="que" id="texto"></p>
-    <p>Cierralo y vuelve a lo tuyo.</p>
+    <p id="ibas">Cierralo y vuelve a lo tuyo.</p>
+    <div id="respira" hidden>
+      <div class="circulo"></div>
+      <p>Respira hondo</p>
+    </div>
     <video id="video" loop hidden></video>
     <textarea id="motivo" rows="2" placeholder="Si de verdad lo necesitas, escribe por que (minimo 10 letras)"></textarea>
     <div class="fila">
       <button id="prorroga" disabled>Necesito 5 min</button>
+      <button id="permitir" disabled hidden>Este video es para estudiar</button>
+      <button id="descansar" hidden></button>
       <button id="cerrar" class="principal">Vale, lo cierro</button>
     </div>
     <p class="nota" id="nota"></p>
