@@ -24,6 +24,15 @@
   </section>
 
   <section>
+    <h2>Hoy</h2>
+    <p id="hoy" class="grande"></p>
+    <ul id="avisosHoy"></ul>
+    <ul id="motivosHoy"></ul>
+    <h2 class="sub">Dias anteriores</h2>
+    <ul id="dias7"></ul>
+  </section>
+
+  <section>
     <h2>Horario fijo</h2>
     <label class="fila"><input id="horarioActivo" type="checkbox"> Activar horario</label>
     <div id="dias" class="fila dias"></div>
@@ -44,7 +53,10 @@
 
   <section>
     <h2>Webs vigiladas</h2>
-    <p class="nota">Necesita la extension de Foco en el navegador (carpeta extension, mira el README).</p>
+    <p class="nota">Necesita la extension de Foco en el navegador: en chrome://extensions activa el modo de desarrollador, pulsa "Cargar descomprimida" y elige la carpeta que abre este boton.</p>
+    <div class="fila">
+      <button id="abrirExtension">Abrir carpeta de la extension</button>
+    </div>
     <form id="formWeb" class="fila">
       <input id="web" placeholder="tiktok.com">
       <button>Anadir web</button>
@@ -59,6 +71,12 @@
       <button id="anadirVideos">Anadir videos</button>
     </div>
     <ul id="videos"></ul>
+  </section>
+
+  <section>
+    <h2>Arranque</h2>
+    <label class="fila"><input id="arranque" type="checkbox"> Arrancar con Windows, escondida en la bandeja</label>
+    <p id="notaArranque" class="nota">Solo funciona en la version instalada (.exe).</p>
   </section>
 
   <script src="renderer.js"></script>

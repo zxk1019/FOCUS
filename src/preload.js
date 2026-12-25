@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('foco', {
   cambiarWeb: (i, activo) => ipcRenderer.invoke('cambiar-web', i, activo),
   anadirVideos: () => ipcRenderer.invoke('anadir-videos'),
   quitarVideo: (i) => ipcRenderer.invoke('quitar-video', i),
+  cambiarArranque: (activo) => ipcRenderer.invoke('cambiar-arranque', activo),
+  abrirExtension: () => ipcRenderer.send('abrir-extension'),
   onEstado: (cb) => ipcRenderer.on('estado', (e, s) => cb(s)),
   // Ventana de aviso
   onAviso: (cb) => ipcRenderer.on('aviso', (e, datos) => cb(datos)),

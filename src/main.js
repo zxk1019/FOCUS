@@ -1,32 +1,42 @@
 // Proceso principal: vigila juegos y webs, muestra el aviso y el icono de la bandeja
-const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen, shell } = require('electron');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { execFile } = require('child_process');
 const { buscarJuegos } = require('./games');
-const { enFoco, juegoAbierto, fusionar, webVigilada, normalizarDominio } = require('./reglas');
+const { enFoco, juegoDelante, fusionar, webVigilada, normalizarDominio } = require('./reglas');
+const { sumarFoco, sumarAviso, sumarMotivo, resumen } = require('./registro');
+const { programaDelante } = require('./ventana');
 
 const MINUTOS_REPETIR = 2; // si dices "lo cierro" y sigue abierto, vuelve a avisar
 const MINUTOS_PRORROGA = 5;
+const AVISOS_SIN_ESPERA = 2; // a partir del tercer aviso de lo mismo, "lo cierro" tarda en activarse
+const SEGUNDOS_ESPERA = 10;
 const SEGUNDOS_WEB_VALIDA = 70; // la extension informa cada 30 s; si deja de hacerlo, se olvida la web
 const CADA_MS = 3000;
 const PUERTO = 47615; // la extension del navegador habla con la app por aqui
 const WEBS_INICIALES = ['youtube.com', 'x.com', 'twitter.com'];
 const PRELOAD = path.join(__dirname, 'preload.js');
+const EXTENSION = app.isPackaged ? path.join(process.resourcesPath, 'extension') : path.join(__dirname, '..', 'extension');
 
 let config;
 let ventana = null;
 let aviso = null;
 let avisoClave = null; // que esta avisando el aviso abierto ("juego:..." o "web:...")
+let avisoNombre = null; // lo mismo, tal como sale en el registro
 let tray = null;
 let ultimoFoco = null;
 let saliendo = false;
 let webActiva = { host: null, hora: 0 }; // pestana activa del navegador, segun la extension
 const silencio = {}; // clave -> hasta cuando no se avisa
+let veces = {}; // clave -> avisos en este rato de foco
+let registro = {};
+let ultimoTick = null; // ultima vez que se sumo tiempo de foco
+let sinGuardar = 0; // segundos de foco que aun no estan en el disco
 
 const rutaConfig = () => path.join(app.getPath('userData'), 'config.json');
+const rutaRegistro = () => path.join(app.getPath('userData'), 'registro.json');
 
 function cargarConfig() {
   let c;
@@ -39,9 +49,10 @@ function cargarConfig() {
       focoHasta: 0,
     };
   }
-  // Configs de antes de que hubiera webs o videos
+  // Configs de versiones anteriores
   if (!c.webs) c.webs = WEBS_INICIALES.map((dominio) => ({ dominio, activo: true }));
   if (!c.videos) c.videos = [];
+  if (c.arranque === undefined) c.arranque = true;
   return c;
 }
 
@@ -49,8 +60,40 @@ function guardarConfig() {
   fs.writeFileSync(rutaConfig(), JSON.stringify(config, null, 2));
 }
 
+function cargarRegistro() {
+  try {
+    return JSON.parse(fs.readFileSync(rutaRegistro(), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function guardarRegistro() {
+  sinGuardar = 0;
+  fs.writeFileSync(rutaRegistro(), JSON.stringify(registro, null, 2));
+}
+
 function estado() {
-  return { enFoco: enFoco(config), config };
+  return { enFoco: enFoco(config), config, registro: resumen(registro), instalada: app.isPackaged };
+}
+
+// Suma el tiempo de foco desde la ultima vez (si el PC ha estado suspendido, ese rato no cuenta)
+function contarFoco(foco) {
+  const ahora = Date.now();
+  if (foco && ultimoTick) {
+    const segundos = Math.min((ahora - ultimoTick) / 1000, 10);
+    sumarFoco(registro, segundos);
+    sinGuardar += segundos;
+  }
+  ultimoTick = foco ? ahora : null;
+  if (sinGuardar >= 60 || (!foco && sinGuardar)) guardarRegistro();
+}
+
+// Solo en la version instalada: se apunta para arrancar con Windows, o se quita
+function aplicarArranque() {
+  if (!app.isPackaged) return;
+  const apuntada = app.getLoginItemSettings().launchItems.some((i) => i.name === 'Foco');
+  if (apuntada !== config.arranque) app.setLoginItemSettings({ openAtLogin: config.arranque, name: 'Foco', args: ['--oculto'] });
 }
 
 function responder(res, datos, codigo = 200) {
@@ -82,26 +125,15 @@ function abrirServidor() {
   servidor.listen(PUERTO, '127.0.0.1');
 }
 
-// Nombres de los procesos abiertos, en minusculas
-function procesosAbiertos() {
-  return new Promise((resolve) => {
-    execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true }, (err, salida) => {
-      if (err) return resolve(new Set());
-      const nombres = salida.split(/\r?\n/).map((l) => l.split('","')[0].replace(/^"/, '').toLowerCase());
-      resolve(new Set(nombres.filter(Boolean)));
-    });
-  });
-}
-
 // Juego o web vigilada que estas usando ahora (y que no esta silenciado)
-function queEstasUsando(procesos, ahora) {
+function queEstasUsando(exe, ahora) {
   const juegos = config.juegos.filter((j) => !(silencio['juego:' + j.nombre] > ahora));
-  const juego = juegoAbierto(juegos, procesos);
-  if (juego) return { clave: 'juego:' + juego.nombre, texto: `Estas jugando a ${juego.nombre}` };
+  const juego = juegoDelante(juegos, exe);
+  if (juego) return { clave: 'juego:' + juego.nombre, nombre: juego.nombre, texto: `Estas jugando a ${juego.nombre}` };
 
   const reciente = ahora - webActiva.hora < SEGUNDOS_WEB_VALIDA * 1000;
   const web = reciente ? webVigilada(webActiva.host, config.webs) : null;
-  if (web && !(silencio['web:' + web] > ahora)) return { clave: 'web:' + web, texto: `Estas en ${web}` };
+  if (web && !(silencio['web:' + web] > ahora)) return { clave: 'web:' + web, nombre: web, texto: `Estas en ${web}` };
   return null;
 }
 
@@ -113,6 +145,10 @@ function videoAlAzar() {
 
 function abrirAviso(objetivo) {
   avisoClave = objetivo.clave;
+  avisoNombre = objetivo.nombre;
+  veces[avisoClave] = (veces[avisoClave] || 0) + 1;
+  sumarAviso(registro, avisoNombre);
+  guardarRegistro();
   const { x, y, width, height } = screen.getPrimaryDisplay().bounds;
   aviso = new BrowserWindow({
     x, y, width, height,
@@ -130,7 +166,14 @@ function abrirAviso(objetivo) {
   aviso.on('close', (e) => {
     if (avisoClave) e.preventDefault();
   });
-  const datos = { texto: objetivo.texto, video: videoAlAzar(), minutos: MINUTOS_PRORROGA, repetir: MINUTOS_REPETIR };
+  const datos = {
+    texto: objetivo.texto,
+    video: videoAlAzar(),
+    minutos: MINUTOS_PRORROGA,
+    repetir: MINUTOS_REPETIR,
+    veces: veces[avisoClave],
+    espera: veces[avisoClave] > AVISOS_SIN_ESPERA ? SEGUNDOS_ESPERA : 0,
+  };
   aviso.webContents.once('did-finish-load', () => aviso.webContents.send('aviso', datos));
   aviso.loadFile(path.join(__dirname, 'aviso.html'));
 }
@@ -150,16 +193,20 @@ function silenciar(minutos) {
 
 async function vigilar() {
   const foco = enFoco(config);
+  contarFoco(foco);
   if (foco !== ultimoFoco) {
     ultimoFoco = foco;
+    veces = {};
     actualizarTray(foco);
   }
   if (ventana && ventana.isVisible()) ventana.webContents.send('estado', estado());
   if (!foco) return cerrarAviso();
 
-  const procesos = await procesosAbiertos();
-  const objetivo = queEstasUsando(procesos, Date.now());
-  // Si ya lo has cerrado, el aviso se va solo
+  const delante = await programaDelante();
+  // Con el aviso delante no cambia nada (la extension dice que ya no estas en el navegador, pero es por el aviso)
+  if (!delante.pid || (aviso && delante.pid === process.pid)) return;
+  const objetivo = queEstasUsando(delante.exe, Date.now());
+  // Si ya no lo estas usando, el aviso se va solo
   if (!objetivo) return cerrarAviso();
   if (avisoClave === objetivo.clave) return;
   cerrarAviso();
@@ -283,9 +330,22 @@ ipcMain.handle('quitar-video', (e, i) => {
   guardarConfig();
   return estado();
 });
+ipcMain.handle('cambiar-arranque', (e, activo) => {
+  if (!enFoco(config)) {
+    config.arranque = activo;
+    guardarConfig();
+    aplicarArranque();
+  }
+  return estado();
+});
+ipcMain.on('abrir-extension', () => shell.openPath(EXTENSION));
 ipcMain.on('lo-cierro', () => silenciar(MINUTOS_REPETIR));
 ipcMain.on('prorroga', (e, motivo) => {
-  if (String(motivo).trim().length >= 10) silenciar(MINUTOS_PRORROGA);
+  const texto = String(motivo).trim();
+  if (!avisoClave || texto.length < 10) return;
+  sumarMotivo(registro, avisoNombre, texto);
+  guardarRegistro();
+  silenciar(MINUTOS_PRORROGA);
 });
 
 if (!app.requestSingleInstanceLock()) {
@@ -294,13 +354,19 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', mostrarVentana);
   // Al cerrar ventanas la app sigue en la bandeja
   app.on('window-all-closed', () => {});
+  app.on('before-quit', () => {
+    if (sinGuardar) guardarRegistro();
+  });
   app.whenReady().then(() => {
     config = cargarConfig();
     guardarConfig();
+    registro = cargarRegistro();
+    aplicarArranque();
     abrirServidor();
     tray = new Tray(path.join(__dirname, 'icon.png'));
     tray.on('click', mostrarVentana);
-    mostrarVentana();
+    // Al arrancar con Windows se queda en la bandeja
+    if (!process.argv.includes('--oculto')) mostrarVentana();
     vigilar();
     setInterval(vigilar, CADA_MS);
   });

@@ -1,14 +1,28 @@
 {
   "name": "foco",
-  "version": "0.1.0",
-  "description": "Detecta si abres un juego durante tu tiempo de foco y te avisa antes de cerrarlo",
+  "version": "0.2.0",
+  "description": "Te avisa si juegas o entras en webs que distraen durante tu tiempo de foco",
+  "author": "zxk1019",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "dist": "electron-builder --win --publish never"
   },
   "license": "MIT",
+  "build": {
+    "appId": "com.zxk1019.foco",
+    "productName": "Foco",
+    "files": ["src/**"],
+    "extraResources": ["extension"],
+    "win": { "target": "nsis" },
+    "nsis": { "artifactName": "Foco-Setup-${version}.exe" }
+  },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
   }
 }

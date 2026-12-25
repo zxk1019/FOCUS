@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { enFoco, juegoAbierto, fusionar, webVigilada, normalizarDominio } = require('../src/reglas');
+const { enFoco, juegoDelante, fusionar, webVigilada, normalizarDominio } = require('../src/reglas');
 
 const sinHorario = { activo: false, dias: [], desde: '16:00', hasta: '20:00' };
 // Jueves 10 de diciembre de 2026
@@ -31,13 +31,13 @@ test('horario que pasa de medianoche', () => {
   assert.equal(enFoco(config, fecha('12:00')), false);
 });
 
-test('detecta el juego abierto y respeta los desactivados', () => {
+test('detecta el juego que esta delante y respeta los desactivados', () => {
   const juegos = [
     { nombre: 'Fortnite', exes: ['fortniteclient-win64-shipping.exe'], activo: false },
     { nombre: 'VALORANT', exes: ['valorant.exe', 'valorant-win64-shipping.exe'], activo: true },
   ];
-  assert.equal(juegoAbierto(juegos, new Set(['explorer.exe', 'valorant-win64-shipping.exe'])).nombre, 'VALORANT');
-  assert.equal(juegoAbierto(juegos, new Set(['fortniteclient-win64-shipping.exe'])), null);
+  assert.equal(juegoDelante(juegos, 'valorant-win64-shipping.exe').nombre, 'VALORANT');
+  assert.equal(juegoDelante(juegos, 'fortniteclient-win64-shipping.exe'), null);
 });
 
 test('fusionar mantiene activos y manuales', () => {

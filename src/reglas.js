@@ -18,9 +18,9 @@ function enFoco(config, ahora = new Date()) {
   return actual >= desde && actual < hasta;
 }
 
-// Primer juego activo que esta abierto (procesos: Set de nombres de .exe en minusculas)
-function juegoAbierto(juegos, procesos) {
-  return juegos.find((j) => j.activo && j.exes.some((e) => procesos.has(e))) || null;
+// Juego activo de la lista al que pertenece el programa que tienes delante (.exe en minusculas)
+function juegoDelante(juegos, exe) {
+  return juegos.find((j) => j.activo && j.exes.includes(exe)) || null;
 }
 
 // Junta los juegos encontrados con los guardados: mantiene si estaban activos y los manuales
@@ -46,4 +46,4 @@ function normalizarDominio(texto) {
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) ? d : null;
 }
 
-module.exports = { enFoco, juegoAbierto, fusionar, webVigilada, normalizarDominio };
+module.exports = { enFoco, juegoDelante, fusionar, webVigilada, normalizarDominio };
